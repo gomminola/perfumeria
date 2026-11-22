@@ -58,7 +58,7 @@
     const meta = document.createElement('small');
     meta.textContent = product.isWatch
       ? (product.promoBlackFriday ? product.brand + ' · ' + product.name + ' · ' + money(product.salePrice) + ' · 20% OFF' : product.brand + ' · ' + product.name + ' · Precio por consultar')
-      : product.isAccessory ? product.category + ' · Referencia ' + product.code + ' · Precio por consultar' : (product.brand ? product.brand + ' · ' : '') + (isCombo(product) ? 'Combo · ' : '') + product.category + ' · ' + (product.favoritePromo ? money(product.favoriteSalePrice) + ' · 20% OFF Black Friday + primera compra' : money(product.price));
+      : product.isAccessory ? product.category + ' · Referencia ' + product.code + ' · ' + (product.salePrice ? money(product.salePrice) + ' · 20% OFF Black Friday' : 'Precio por consultar') : (product.brand ? product.brand + ' · ' : '') + (isCombo(product) ? 'Combo · ' : '') + product.category + ' · ' + (product.favoritePromo ? money(product.favoriteSalePrice) + ' · 20% OFF Black Friday + primera compra' : money(product.price));
     const description = document.createElement('small');
     description.className = 'chat-product-description';
     description.textContent = product.isWatch
@@ -74,11 +74,11 @@
     const addButton = document.createElement('button');
     addButton.type = 'button';
     addButton.className = 'chat-add';
-    addButton.textContent = product.isWatch || product.isAccessory ? 'Añadir para cotizar' : 'Añadir';
+    addButton.textContent = product.isWatch ? 'Añadir para cotizar' : product.isAccessory ? (product.salePrice ? 'Aprovechar 20% OFF' : 'Añadir para cotizar') : 'Añadir';
     addButton.setAttribute('aria-label', 'Añadir ' + product.name + ' a la selección');
     addButton.addEventListener('click', () => {
       add(product.id);
-      addText(product.name + ' quedó en tu selección. ' + (product.isWatch ? 'El precio y la garantía se confirman por referencia. ' : '') + '¿Quieres ver otra opción o preparar tu pedido?');
+      addText(product.name + ' quedó en tu selección. ' + (product.isWatch ? 'El precio y la garantía se confirman por referencia. ' : product.isAccessory ? (product.salePrice ? 'Tiene 20% OFF Black Friday; queda en ' + money(product.salePrice) + '. ' : 'El precio se confirma con nuestros asesores. ') : '') + '¿Quieres ver otra opción o preparar tu pedido?');
       addActions([
         { label: 'Ver mi selección', value: '__cart__' },
         { label: product.isWatch ? 'Ver relojes' : 'Ver combos', value: product.isWatch ? 'Quiero ver relojes' : 'Muéstrame los combos' },
@@ -207,15 +207,15 @@
     const lines = cart.map(row => {
       const product = findItem(row.id);
       const name = product ? (product.brand ? product.brand + ' ' : '') + product.name : '';
-      const price = !product ? '' : product.isAccessory ? 'Precio por consultar' : product.isWatch ? (product.promoBlackFriday ? money(product.salePrice * row.qty) + ' · 20% OFF' : 'Precio por consultar') : product.favoritePromo ? money(product.favoriteSalePrice * row.qty) + ' · 20% OFF Black Friday + primera compra' : money(product.price * row.qty);
+      const price = !product ? '' : product.isAccessory ? (product.salePrice ? money(product.salePrice * row.qty) + ' · 20% OFF Black Friday (antes ' + money(product.price * row.qty) + ')' : 'Precio por consultar') : product.isWatch ? (product.promoBlackFriday ? money(product.salePrice * row.qty) + ' · 20% OFF' : 'Precio por consultar') : product.favoritePromo ? money(product.favoriteSalePrice * row.qty) + ' · 20% OFF Black Friday + primera compra' : money(product.price * row.qty);
       const code = product && product.code ? ' (' + product.code + ')' : '';
       return product ? '• ' + row.qty + ' × ' + name + code + ' — ' + price : '';
     }).filter(Boolean);
     const total = cart.reduce((sum, row) => {
       const product = findItem(row.id);
-      return sum + (product ? (product.isAccessory ? 0 : product.isWatch ? (product.promoBlackFriday ? product.salePrice : 0) : (product.favoritePromo ? product.favoriteSalePrice : product.price)) * row.qty : 0);
+      return sum + (product ? (product.isAccessory ? (product.salePrice || 0) : product.isWatch ? (product.promoBlackFriday ? product.salePrice : 0) : (product.favoritePromo ? product.favoriteSalePrice : product.price)) * row.qty : 0);
     }, 0);
-    const hasAccessories = cart.some(row => findItem(row.id) && findItem(row.id).isAccessory);
+    const hasAccessories = cart.some(row => findItem(row.id) && findItem(row.id).isAccessory && !findItem(row.id).salePrice);
     const hasWatches = cart.some(row => findItem(row.id) && findItem(row.id).isWatch);
     const hasQuoteWatches = cart.some(row => { const p = findItem(row.id); return p && p.isWatch && !p.promoBlackFriday; });
     const subtotal = (hasQuoteWatches || hasAccessories) ? 'Subtotal de productos con precio: ' + money(total) + (hasQuoteWatches ? '\nRelojes: precio y garantía por consultar según referencia.' : '') + (hasAccessories ? '\nAccesorios: precio por consultar.' : '') + '\n' : 'Subtotal de productos con precio publicado: ' + money(total) + '\n';
@@ -278,13 +278,13 @@
       const product = findItem(row.id);
       const name = product ? (product.brand ? product.brand + ' ' : '') + product.name : '';
       if (!product) return '';
-      if (product.isAccessory) return '- ' + row.qty + ' x ' + name + ' (' + product.code + '): PRECIO POR COTIZAR.';
+      if (product.isAccessory) return product.salePrice ? '- ' + row.qty + ' x ' + name + ' (' + product.code + '): ' + money(product.salePrice * row.qty) + ' · 20% OFF Black Friday (antes ' + money(product.price * row.qty) + ').' : '- ' + row.qty + ' x ' + name + ' (' + product.code + '): PRECIO POR COTIZAR.';
       if (product.isWatch) return product.promoBlackFriday ? '- ' + row.qty + ' x ' + name + ' · ' + product.code + ': ' + money(product.salePrice * row.qty) + ' (20% OFF Black Friday + primera compra; antes ' + money(product.regularPrice * row.qty) + '). Confirmar disponibilidad.' : '- ' + row.qty + ' x ' + name + ' · ' + product.code + ': PRECIO POR COTIZAR; confirmar garantía y stock.';
       return '- ' + row.qty + ' x ' + name + ' (' + product.code + '): ' + (product.favoritePromo ? money(product.favoriteSalePrice * row.qty) + ' (20% OFF Black Friday + primera compra; antes ' + money(product.price * row.qty) + ')' : money(product.price * row.qty));
     }).filter(Boolean);
     const total = cart.reduce((sum, row) => {
       const product = findItem(row.id);
-      return sum + (product ? (product.isAccessory ? 0 : product.isWatch ? (product.promoBlackFriday ? product.salePrice : 0) : (product.favoritePromo ? product.favoriteSalePrice : product.price)) * row.qty : 0);
+      return sum + (product ? (product.isAccessory ? (product.salePrice || 0) : product.isWatch ? (product.promoBlackFriday ? product.salePrice : 0) : (product.favoritePromo ? product.favoriteSalePrice : product.price)) * row.qty : 0);
     }, 0);
     const hasWatches = cart.some(row => findItem(row.id) && findItem(row.id).isWatch);
     const hasAccessories = cart.some(row => findItem(row.id) && findItem(row.id).isAccessory);
@@ -445,6 +445,7 @@
         { label: 'Perfumes para dama', value: 'Quiero ver perfumes para dama' },
         { label: 'Perfumes para caballero', value: 'Quiero ver perfumes para caballero' },
         { label: 'Ver combos', value: 'Muéstrame los combos' },
+        { label: 'Ver carteras', value: 'Quiero ver carteras' },
         { label: 'Más populares', value: '¿Cuáles son los más comprados?' },
         { label: 'Perfil cítrico / amaderado', value: 'Recomiéndame un perfume cítrico y amaderado' },
         { label: 'Métodos de pago', value: '¿Qué métodos de pago aceptan?' },
