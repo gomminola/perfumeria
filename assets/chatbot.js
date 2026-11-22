@@ -6,7 +6,8 @@
   const input = document.querySelector('#chatInput');
   const catalog = JSON.parse(document.querySelector('#catalogData').textContent);
   const watches = JSON.parse(document.querySelector('#watchData').textContent);
-  const findItem = id => catalog.find(item => item.id === id) || watches.find(item => item.id === id);
+  const accessories = JSON.parse(document.querySelector('#accessoryData').textContent);
+  const findItem = id => catalog.find(item => item.id === id) || watches.find(item => item.id === id) || accessories.find(item => item.id === id);
   const PERFUME_PHONE = '573108048754';
   const WATCH_PHONE = '573127894040';
   let handoffStep = '';
@@ -19,7 +20,7 @@
 
   const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es').trim();
   const money = value => fmt(value);
-  const isCombo = product => !product.isWatch && product.page >= 105;
+  const isCombo = product => !product.isWatch && !product.isAccessory && product.page >= 105;
   const scrollToEnd = () => { body.scrollTop = body.scrollHeight; };
 
   function addText(text, sender = 'bot') {
@@ -57,7 +58,7 @@
     const meta = document.createElement('small');
     meta.textContent = product.isWatch
       ? (product.promoBlackFriday ? product.brand + ' · ' + product.name + ' · ' + money(product.salePrice) + ' · 20% OFF' : product.brand + ' · ' + product.name + ' · Precio por consultar')
-      : (product.brand ? product.brand + ' · ' : '') + (isCombo(product) ? 'Combo · ' : '') + product.category + ' · ' + (product.favoritePromo ? money(product.favoriteSalePrice) + ' · 20% OFF Black Friday + primera compra' : money(product.price));
+      : product.isAccessory ? product.category + ' · Referencia ' + product.code + ' · Precio por consultar' : (product.brand ? product.brand + ' · ' : '') + (isCombo(product) ? 'Combo · ' : '') + product.category + ' · ' + (product.favoritePromo ? money(product.favoriteSalePrice) + ' · 20% OFF Black Friday + primera compra' : money(product.price));
     const description = document.createElement('small');
     description.className = 'chat-product-description';
     description.textContent = product.isWatch
@@ -73,7 +74,7 @@
     const addButton = document.createElement('button');
     addButton.type = 'button';
     addButton.className = 'chat-add';
-    addButton.textContent = product.isWatch ? 'Añadir para cotizar' : 'Añadir';
+    addButton.textContent = product.isWatch || product.isAccessory ? 'Añadir para cotizar' : 'Añadir';
     addButton.setAttribute('aria-label', 'Añadir ' + product.name + ' a la selección');
     addButton.addEventListener('click', () => {
       add(product.id);
@@ -128,6 +129,12 @@
       return { product, score };
     }).filter(item => item.score > 0).sort((a, b) => b.score - a.score || a.product.id.localeCompare(b.product.id)).slice(0, 4).map(item => item.product);
   }
+  function findAccessories(query) {
+    const q = normalize(query);
+    const terms = q.split(/[^a-z0-9]+/).filter(word => word.length > 2 && !['quiero','busco','buscar','muestrame','muestra','para','favor','una','uno','los','las','con','precio','precios'].includes(word));
+    const typed = /billetera/.test(q) ? 'Billeteras' : /monedero/.test(q) ? 'Monederos' : /morral|mochila/.test(q) ? 'Morrales' : /cartera|bolso/.test(q) ? 'Carteras' : '';
+    return accessories.map(product => { const haystack=normalize([product.name,product.category,product.code,product.description].join(' ')); const score=(typed&&product.category===typed?5:0)+terms.reduce((sum,term)=>sum+(haystack.includes(term)?2:0),0); return {product,score}; }).filter(item=>item.score>0||(!terms.length&&typed&&item.product.category===typed)).sort((a,b)=>b.score-a.score||a.product.code.localeCompare(b.product.code)).slice(0,4).map(item=>item.product);
+  }
   function findProducts(query, category = '', includeCombos = false, budget = null) {
     const stop = new Set(['quiero','busco','buscar','muestrame','muestra','recomiendame','recomienda','perfume','perfumes','fragancia','fragancias','para','por','favor','un','una','de','del','la','el','los','las','mi','hasta','dama','caballero','hombre','mujer','unisex','combo','combos','kit','kits']);
     const terms = normalize(query).split(/[^a-z0-9]+/).filter(word => word.length > 1 && !stop.has(word));
@@ -157,18 +164,20 @@
       const product = findItem(row.id);
       if (!product) return counts;
       if (product.isWatch) counts.watches += row.qty;
+      else if (product.isAccessory) counts.accessories += row.qty;
       else if (isCombo(product)) counts.combos += row.qty;
       else counts.perfumes += row.qty;
       return counts;
-    }, { combos: 0, perfumes: 0, watches: 0 });
+    }, { combos: 0, perfumes: 0, watches: 0, accessories: 0 });
   }
   function shippingStatus() {
     const counts = cartCounts();
     const free = counts.watches > 0 || counts.combos >= 1 || counts.perfumes >= 2;
-    if (customerCity && normalize(customerCity).includes('bogota')) return counts.watches > 0 || free ? 'Entrega inmediata en Bogotá y envío gratis.' : 'Entrega inmediata en Bogotá; confirma el valor de entrega con nuestros asesores.';
-    if (free) return 'Envío gratis a todo el país.';
-    if (!customerCity) return 'Para relojes, el envío es gratis a todo el país y en Bogotá la entrega es inmediata. Para perfumes, un combo o dos perfumes dan envío gratis nacional; otros envíos fuera de Bogotá se calculan según destino.';
-    return 'Destino ' + customerCity + ': los relojes tienen envío gratis a todo el país. Para perfumes, un combo o dos perfumes dan envío gratis nacional; otros envíos se calculan según destino.';
+    const accessoryNote = counts.accessories ? ' El envío de accesorios se confirma con nuestros asesores.' : '';
+    if (customerCity && normalize(customerCity).includes('bogota')) return (counts.watches > 0 || free ? 'Entrega inmediata en Bogotá y envío gratis para productos elegibles.' : 'Entrega inmediata en Bogotá; confirma el valor de entrega con nuestros asesores.') + accessoryNote;
+    if (free) return 'Envío gratis a todo el país para los productos elegibles.' + accessoryNote;
+    if (!customerCity) return 'Para relojes, el envío es gratis a todo el país y en Bogotá la entrega es inmediata. Para perfumes, un combo o dos perfumes dan envío gratis nacional; otros envíos fuera de Bogotá se calculan según destino.' + accessoryNote;
+    return 'Destino ' + customerCity + ': los relojes tienen envío gratis a todo el país. Para perfumes, un combo o dos perfumes dan envío gratis nacional; otros envíos se calculan según destino.' + accessoryNote;
   }
   function shippingInformation() {
     return 'Estamos ubicados en Bogotá. Para relojes hay entrega inmediata en Bogotá y envío gratis a todo el país. Para perfumes, el envío nacional es gratis al comprar un combo o dos perfumes; otros envíos se calculan según el destino. Black Friday va hasta el 27 de noviembre de 2026: 10% de descuento Black Friday y 10% adicional en tu primera compra. Nuestros asesores confirman precio, garantía del reloj y total antes del pago.';
@@ -198,17 +207,18 @@
     const lines = cart.map(row => {
       const product = findItem(row.id);
       const name = product ? (product.brand ? product.brand + ' ' : '') + product.name : '';
-      const price = !product ? '' : product.isWatch ? (product.promoBlackFriday ? money(product.salePrice * row.qty) + ' · 20% OFF' : 'Precio por consultar') : product.favoritePromo ? money(product.favoriteSalePrice * row.qty) + ' · 20% OFF Black Friday + primera compra' : money(product.price * row.qty);
+      const price = !product ? '' : product.isAccessory ? 'Precio por consultar' : product.isWatch ? (product.promoBlackFriday ? money(product.salePrice * row.qty) + ' · 20% OFF' : 'Precio por consultar') : product.favoritePromo ? money(product.favoriteSalePrice * row.qty) + ' · 20% OFF Black Friday + primera compra' : money(product.price * row.qty);
       const code = product && product.code ? ' (' + product.code + ')' : '';
       return product ? '• ' + row.qty + ' × ' + name + code + ' — ' + price : '';
     }).filter(Boolean);
     const total = cart.reduce((sum, row) => {
       const product = findItem(row.id);
-      return sum + (product ? (product.isWatch ? (product.promoBlackFriday ? product.salePrice : 0) : (product.favoritePromo ? product.favoriteSalePrice : product.price)) * row.qty : 0);
+      return sum + (product ? (product.isAccessory ? 0 : product.isWatch ? (product.promoBlackFriday ? product.salePrice : 0) : (product.favoritePromo ? product.favoriteSalePrice : product.price)) * row.qty : 0);
     }, 0);
+    const hasAccessories = cart.some(row => findItem(row.id) && findItem(row.id).isAccessory);
     const hasWatches = cart.some(row => findItem(row.id) && findItem(row.id).isWatch);
     const hasQuoteWatches = cart.some(row => { const p = findItem(row.id); return p && p.isWatch && !p.promoBlackFriday; });
-    const subtotal = hasQuoteWatches ? 'Subtotal de productos con precio: ' + money(total) + '\nOtros relojes: precio y garantía por consultar según referencia.\n' : 'Subtotal de productos con precio publicado: ' + money(total) + '\n';
+    const subtotal = (hasQuoteWatches || hasAccessories) ? 'Subtotal de productos con precio: ' + money(total) + (hasQuoteWatches ? '\nRelojes: precio y garantía por consultar según referencia.' : '') + (hasAccessories ? '\nAccesorios: precio por consultar.' : '') + '\n' : 'Subtotal de productos con precio publicado: ' + money(total) + '\n';
     addText('Tu selección (' + cart.reduce((sum, row) => sum + row.qty, 0) + ' productos):\n' + lines.join('\n') + '\n' + subtotal + shippingStatus());
     addActions([
       { label: 'Preparar consulta', value: '__handoff__' },
@@ -268,14 +278,16 @@
       const product = findItem(row.id);
       const name = product ? (product.brand ? product.brand + ' ' : '') + product.name : '';
       if (!product) return '';
+      if (product.isAccessory) return '- ' + row.qty + ' x ' + name + ' (' + product.code + '): PRECIO POR COTIZAR.';
       if (product.isWatch) return product.promoBlackFriday ? '- ' + row.qty + ' x ' + name + ' · ' + product.code + ': ' + money(product.salePrice * row.qty) + ' (20% OFF Black Friday + primera compra; antes ' + money(product.regularPrice * row.qty) + '). Confirmar disponibilidad.' : '- ' + row.qty + ' x ' + name + ' · ' + product.code + ': PRECIO POR COTIZAR; confirmar garantía y stock.';
       return '- ' + row.qty + ' x ' + name + ' (' + product.code + '): ' + (product.favoritePromo ? money(product.favoriteSalePrice * row.qty) + ' (20% OFF Black Friday + primera compra; antes ' + money(product.price * row.qty) + ')' : money(product.price * row.qty));
     }).filter(Boolean);
     const total = cart.reduce((sum, row) => {
       const product = findItem(row.id);
-      return sum + (product ? (product.isWatch ? (product.promoBlackFriday ? product.salePrice : 0) : (product.favoritePromo ? product.favoriteSalePrice : product.price)) * row.qty : 0);
+      return sum + (product ? (product.isAccessory ? 0 : product.isWatch ? (product.promoBlackFriday ? product.salePrice : 0) : (product.favoritePromo ? product.favoriteSalePrice : product.price)) * row.qty : 0);
     }, 0);
     const hasWatches = cart.some(row => findItem(row.id) && findItem(row.id).isWatch);
+    const hasAccessories = cart.some(row => findItem(row.id) && findItem(row.id).isAccessory);
     const selection = productLines.length
       ? 'Mi selección:\n' + productLines.join('\n') + '\nSubtotal de perfumes/combos antes de promociones: ' + money(total) + (hasWatches ? '\nRelojes: consultar precio, garantía de 6 a 12 meses según referencia y disponibilidad.' : '')
       : 'Quiero asesoría para elegir un perfume o un reloj.';
@@ -439,6 +451,13 @@
         { label: 'Envíos', value: '¿Cómo funcionan los envíos?' },
         { label: 'Mi selección', value: '__cart__' }
       ]);
+      return;
+    }
+    if (/\b(cartera|carteras|billetera|billeteras|morral|morrales|mochila|monedero|monederos|accesorio|accesorios)\b/.test(q)) {
+      currentLeadNeed = text;
+      const matches = findAccessories(q);
+      addText(matches.length ? 'Encontré estos accesorios. Elige una referencia y nuestros asesores te confirman precio y disponibilidad.' : 'Tenemos carteras, billeteras, monederos y morrales para caballero. ¿Cuál categoría buscas?');
+      showProducts(matches);
       return;
     }
     if (/\b(reloj|relojes|casio|fossil|guess|swatch|invicta|mulco|tissot|nautica|festina|diesel|technomarine|tommy|d mario)\b/.test(q)) {
