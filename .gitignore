@@ -19,3 +19,7 @@
 /assets/relojes/**
 !/assets/relojes/**/
 !/assets/relojes/**/*.webp
+
+!/gomminola.html
+!/assets/promos/
+!/assets/promos/**
