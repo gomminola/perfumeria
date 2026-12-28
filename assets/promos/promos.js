@@ -76,7 +76,7 @@ function setupStars(){
     }catch{alert('No pudimos guardar la reseña en este dispositivo. Intenta de nuevo.');}
   });
 }function setupNav(){const menu=document.querySelector('.menu-toggle');menu.addEventListener('click',()=>{const open=document.body.classList.toggle('nav-open');menu.setAttribute('aria-expanded',String(open));menu.textContent=open?'×':'☰'});document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',()=>{document.body.classList.remove('nav-open');menu.setAttribute('aria-expanded','false');menu.textContent='☰'}));document.querySelector('.dialog-close').addEventListener('click',()=>document.querySelector('#businessDialog').close());document.querySelector('#businessDialog').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});document.querySelectorAll('.plan-cta').forEach(a=>{a.href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hola, quiero información para contratar el ${a.dataset.plan} de Promos Valledupar. También quisiera conocer precios y disponibilidad.`)}`;a.target='_blank';a.rel='noopener'});}
-renderBusinesses();renderJobs();renderZones();setupSearch();setupStars();setupNav();renderReviews();initMap();
+renderBusinesses();renderJobs();setupSearch();setupStars();setupNav();renderReviews();initMap();
 })();
 
 
