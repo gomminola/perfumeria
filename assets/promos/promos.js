@@ -41,6 +41,12 @@ function setupJobForms(){
   send(document.querySelector('#jobVacancyForm'),'Quiero publicar o actualizar esta vacante:',[['Empresa','company'],['Cargo','title'],['Zona','zone'],['Tipo','kind'],['Detalles','details'],['Contacto','contact'],['WhatsApp de contacto','phone']]);
   send(document.querySelector('#jobSeekerForm'),'Estoy buscando empleo y quiero compartir mi perfil:',[['Nombre','name'],['Área o cargo','role'],['Zona','zone'],['WhatsApp','phone'],['Experiencia','details']]);
 }
+function initHeroMap(){
+  const map=document.querySelector('#googleMapHero');
+  const open=document.querySelector('#openHeroGoogleMap');
+  const showQuery=(value)=>{const query=value+' Valledupar Cesar';map.src='https://maps.google.com/maps?q='+encodeURIComponent(query)+'&t=k&z=14&ie=UTF8&iwloc=&output=embed';open.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query);map.title='Google Maps: '+query;};
+  document.querySelectorAll('[data-hero-map-query]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-hero-map-query]').forEach(item=>item.classList.toggle('active',item===button));showQuery(button.dataset.heroMapQuery);}));
+}
 function initMap(){
   const map=document.querySelector('#googleMap');
   const open=document.querySelector('#openGoogleMaps');
@@ -91,7 +97,7 @@ function setupStars(){
     }catch{alert('No pudimos guardar la reseña en este dispositivo. Intenta de nuevo.');}
   });
 }function setupNav(){document.querySelector('#searchShortcut')?.addEventListener('click',()=>setTimeout(()=>document.querySelector('#searchInput')?.focus(),250));const menu=document.querySelector('.menu-toggle');menu.addEventListener('click',()=>{const open=document.body.classList.toggle('nav-open');menu.setAttribute('aria-expanded',String(open));menu.textContent=open?'×':'☰'});document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',()=>{document.body.classList.remove('nav-open');menu.setAttribute('aria-expanded','false');menu.textContent='☰'}));document.querySelector('.dialog-close').addEventListener('click',()=>document.querySelector('#businessDialog').close());document.querySelector('#businessDialog').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});document.querySelectorAll('.plan-cta').forEach(a=>{a.href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hola, quiero información para contratar el ${a.dataset.plan} de Promos Valledupar. También quisiera conocer precios y disponibilidad.`)}`;a.target='_blank';a.rel='noopener'});}
-renderBusinesses();renderJobs();setupJobForms();setupSearch();setupStars();setupNav();renderReviews();initMap();
+renderBusinesses();renderJobs();setupJobForms();setupSearch();setupStars();setupNav();renderReviews();initHeroMap();initMap();
 })();
 
 
