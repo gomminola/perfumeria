@@ -7,7 +7,7 @@ Portal estático para descubrir promociones, directorio de emprendimientos, idea
 - `index.html`: portal principal de Promos Valledupar.
 - `gomminola.html`: tienda y catálogo de Gomminola que se conserva dentro del mismo repositorio.
 
-La página principal incluye búsqueda y filtros locales, perfiles demostrativos, tablero de ejemplos de empleo, mapa ilustrativo, reseñas guardadas en `localStorage` y botones de WhatsApp para publicidad y servicios. Los perfiles, vacantes y reseñas de muestra se identifican claramente; el mapa usa zonas aproximadas y no marca direcciones comerciales verificadas.
+La página principal incluye búsqueda y filtros locales, perfiles demostrativos, excepto Gomminola como emprendimiento real destacado, tablero de ejemplos de empleo, mapa ilustrativo, reseñas guardadas en `localStorage` y botones de WhatsApp para publicidad y servicios. Los perfiles, vacantes y reseñas de muestra se identifican claramente; el mapa usa zonas aproximadas y no marca direcciones comerciales verificadas.
 
 ## Publicación
 
@@ -17,3 +17,4 @@ El repositorio está preparado para GitHub Pages mediante GitHub Actions. Al int
 
 - Publicidad, páginas web y servicios: +57 312 789 4040
 - Tienda Gomminola: +57 310 804 8754 (perfumería) · +57 312 789 4040 (relojería)
+
