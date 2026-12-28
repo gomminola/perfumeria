@@ -3,7 +3,7 @@ const WHATSAPP='573127894040';
 const businesses=[
 {id:'gomminola',name:'Gomminola',category:'moda',type:'Perfumería · relojes · accesorios',zone:'Tienda digital',icon:'◇',offer:'20% OFF en carteras y morrales',description:'Emprendimiento destacado de la semana. Explora su catálogo de perfumes, relojes, carteras y accesorios.',keywords:'perfumes perfume cartera morral relojes regalo accesorios',href:'gomminola.html'}
 ];
-const jobs=[['Asesor/a de ventas','Comercio local · Zona Centro','Tiempo completo','▤'],['Auxiliar de cocina','Restaurante · Valledupar','Turnos','♨'],['Manicurista','Estudio de belleza · Valledupar','Por servicios','✿'],['Mensajero/a','Servicio local · Valledupar','Medio tiempo','↗'],['Auxiliar administrativo/a','Empresa local · Valledupar','Tiempo completo','▣']];
+const jobs=[];
 const zones=[{name:'Centro',coords:[10.4765,-73.2436]},{name:'Novalito',coords:[10.4938,-73.2633]},{name:'Los Cortijos',coords:[10.4888,-73.2754]},{name:'Valle Meza',coords:[10.4662,-73.2581]},{name:'La Nevada',coords:[10.4892,-73.2305]},{name:'Mayales',coords:[10.4497,-73.2395]}];
 const state={filter:'todos',query:'',stars:0,map:null,markers:new Map()};
 const byId=id=>businesses.find(b=>b.id===id);const grid=document.querySelector('#businessGrid');const filters=document.querySelector('#directoryFilters');
@@ -25,7 +25,22 @@ function openBusiness(id){
   if(b.href){const visit=document.createElement('a');visit.className='button button-dark';visit.href=b.href;visit.textContent='Visitar Gomminola ↗';actions.append(visit)}
   else{const advertise=document.createElement('a');advertise.className='button button-dark';advertise.href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hola, quiero publicar o actualizar el perfil de ${b.name} en Promos Valledupar.`)}`;advertise.target='_blank';advertise.rel='noopener';advertise.textContent='Publicar una ficha real ↗';actions.append(advertise)}
   content.append(icon,kind,h,p,info,actions);document.querySelector('#businessDialog').showModal();
-}function renderJobs(){const target=document.querySelector('#jobsList');jobs.forEach(([title,place,kind,icon])=>{const row=document.createElement('article');row.className='job-item';const badge=document.createElement('span');badge.className='job-icon';badge.textContent=icon;const info=document.createElement('div');const h=document.createElement('h4');h.textContent=title;const p=document.createElement('p');p.textContent=place;info.append(h,p);const meta=document.createElement('span');meta.className='job-kind';meta.textContent=`${kind} · ejemplo`;row.append(badge,info,meta);target.append(row)});}
+}function renderJobs(){
+  const target=document.querySelector('#jobsList');
+  if(jobs.length){target.innerHTML=jobs.map(job=>'<article class="job-item"><span class="job-icon">↗</span><div><h4>'+job.title+'</h4><p>'+job.company+' · '+job.zone+'</p></div><span class="job-kind">'+job.kind+'</span></article>').join('');return;}
+  target.innerHTML='<div class="jobs-empty"><span>↗</span><h4>Aún no hay vacantes confirmadas</h4><p>Las empresas pueden enviar una oferta para revisión y las personas pueden compartir qué trabajo están buscando.</p><a href="#jobVacancyForm">Publicar una vacante ↓</a></div>';
+}
+function setupJobForms(){
+  const send=(form,subject,fields)=>form.addEventListener('submit',event=>{
+    event.preventDefault();if(!form.reportValidity())return;
+    const values=new FormData(form);
+    const detail=fields.map(([label,key])=>label+': '+String(values.get(key)||'').trim()).join(String.fromCharCode(10));
+    const nl=String.fromCharCode(10);const url='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent('Hola, Promos Valledupar.'+nl+nl+subject+nl+nl+detail);
+    const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.click();
+  });
+  send(document.querySelector('#jobVacancyForm'),'Quiero publicar o actualizar esta vacante:',[['Empresa','company'],['Cargo','title'],['Zona','zone'],['Tipo','kind'],['Detalles','details'],['Contacto','contact'],['WhatsApp de contacto','phone']]);
+  send(document.querySelector('#jobSeekerForm'),'Estoy buscando empleo y quiero compartir mi perfil:',[['Nombre','name'],['Área o cargo','role'],['Zona','zone'],['WhatsApp','phone'],['Experiencia','details']]);
+}
 function initMap(){
   const map=document.querySelector('#googleMap');
   const open=document.querySelector('#openGoogleMaps');
@@ -76,7 +91,7 @@ function setupStars(){
     }catch{alert('No pudimos guardar la reseña en este dispositivo. Intenta de nuevo.');}
   });
 }function setupNav(){const menu=document.querySelector('.menu-toggle');menu.addEventListener('click',()=>{const open=document.body.classList.toggle('nav-open');menu.setAttribute('aria-expanded',String(open));menu.textContent=open?'×':'☰'});document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',()=>{document.body.classList.remove('nav-open');menu.setAttribute('aria-expanded','false');menu.textContent='☰'}));document.querySelector('.dialog-close').addEventListener('click',()=>document.querySelector('#businessDialog').close());document.querySelector('#businessDialog').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});document.querySelectorAll('.plan-cta').forEach(a=>{a.href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hola, quiero información para contratar el ${a.dataset.plan} de Promos Valledupar. También quisiera conocer precios y disponibilidad.`)}`;a.target='_blank';a.rel='noopener'});}
-renderBusinesses();renderJobs();setupSearch();setupStars();setupNav();renderReviews();initMap();
+renderBusinesses();renderJobs();setupJobForms();setupSearch();setupStars();setupNav();renderReviews();initMap();
 })();
 
 
