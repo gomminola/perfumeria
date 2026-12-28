@@ -58,7 +58,7 @@
     const meta = document.createElement('small');
     meta.textContent = product.isWatch
       ? (product.promoBlackFriday ? product.brand + ' · ' + product.name + ' · ' + money(product.salePrice) + ' · 20% OFF' : product.brand + ' · ' + product.name + ' · Precio por consultar')
-      : product.isAccessory ? product.category + ' · Referencia ' + product.code + ' · ' + (product.salePrice ? money(product.salePrice) + ' · 20% OFF Black Friday' : 'Precio por consultar') : (product.brand ? product.brand + ' · ' : '') + (isCombo(product) ? 'Combo · ' : '') + product.category + ' · ' + (product.favoritePromo ? money(product.favoriteSalePrice) + ' · 20% OFF Black Friday + primera compra' : money(product.price));
+      : product.isAccessory ? product.category + ' · Referencia ' + product.code + ' · ' + (product.salePrice ? money(product.salePrice) + ' · 20% OFF Black Friday' : 'Precio por consultar') : (product.brand ? product.brand + ' · ' : '') + (isCombo(product) ? 'Combo · ' : '') + product.category + ' · ' + (isCombo(product) ? money(product.price) : money(product.price) + ' · PROMOCIÓN TODOS A $80.000 COP');
     const description = document.createElement('small');
     description.className = 'chat-product-description';
     description.textContent = product.isWatch
@@ -74,7 +74,7 @@
     const addButton = document.createElement('button');
     addButton.type = 'button';
     addButton.className = 'chat-add';
-    addButton.textContent = product.isWatch ? 'Añadir para cotizar' : product.isAccessory ? (product.salePrice ? 'Aprovechar 20% OFF' : 'Añadir para cotizar') : 'Añadir';
+    addButton.textContent = product.isWatch ? 'Añadir para cotizar' : product.isAccessory ? (product.salePrice ? 'Aprovechar 20% OFF' : 'Añadir para cotizar') : isCombo(product) ? 'Añadir combo' : 'Aprovechar $80.000';
     addButton.setAttribute('aria-label', 'Añadir ' + product.name + ' a la selección');
     addButton.addEventListener('click', () => {
       add(product.id);
@@ -180,10 +180,10 @@
     return 'Destino ' + customerCity + ': los relojes tienen envío gratis a todo el país. Para perfumes, un combo o dos perfumes dan envío gratis nacional; otros envíos se calculan según destino.' + accessoryNote;
   }
   function shippingInformation() {
-    return 'Estamos ubicados en Bogotá. Para relojes hay entrega inmediata en Bogotá y envío gratis a todo el país. Para perfumes, el envío nacional es gratis al comprar un combo o dos perfumes; otros envíos se calculan según el destino. Black Friday va hasta el 27 de noviembre de 2026: 10% de descuento Black Friday y 10% adicional en tu primera compra. Nuestros asesores confirman precio, garantía del reloj y total antes del pago.';
+    return 'Estamos ubicados en Bogotá. Todos los perfumes individuales tienen precio promocional de $80.000 COP por unidad. Para perfumes, el envío nacional es gratis al comprar un combo o dos perfumes; otros envíos se calculan según el destino. Los combos, relojes y accesorios conservan los valores publicados en sus fichas. En relojería hay entrega inmediata en Bogotá y envío gratis nacional; la garantía exacta se confirma por referencia.';
   }
   function promotionInformation() {
-    return 'Black Friday está vigente del 19 al 27 de noviembre de 2026: 10% de descuento Black Friday y 10% adicional en tu primera compra. Los dos descuentos se acumulan en tu primera compra durante la campaña. Nuestros asesores confirman el total final antes de pagar.';
+    return 'Todos los perfumes individuales están en promoción a $80.000 COP cada uno. Los combos, relojes y accesorios mantienen los precios y promociones que aparecen en sus fichas.';
   }
 
   function paymentInformation() {
@@ -207,13 +207,13 @@
     const lines = cart.map(row => {
       const product = findItem(row.id);
       const name = product ? (product.brand ? product.brand + ' ' : '') + product.name : '';
-      const price = !product ? '' : product.isAccessory ? (product.salePrice ? money(product.salePrice * row.qty) + ' · 20% OFF Black Friday (antes ' + money(product.price * row.qty) + ')' : 'Precio por consultar') : product.isWatch ? (product.promoBlackFriday ? money(product.salePrice * row.qty) + ' · 20% OFF' : 'Precio por consultar') : product.favoritePromo ? money(product.favoriteSalePrice * row.qty) + ' · 20% OFF Black Friday + primera compra' : money(product.price * row.qty);
+      const price = !product ? '' : product.isAccessory ? (product.salePrice ? money(product.salePrice * row.qty) + ' · 20% OFF Black Friday (antes ' + money(product.price * row.qty) + ')' : 'Precio por consultar') : product.isWatch ? (product.promoBlackFriday ? money(product.salePrice * row.qty) + ' · 20% OFF' : 'Precio por consultar') : isCombo(product) ? money(product.price * row.qty) : money(product.price * row.qty) + ' · PROMOCIÓN $80.000 C/U';
       const code = product && product.code ? ' (' + product.code + ')' : '';
       return product ? '• ' + row.qty + ' × ' + name + code + ' — ' + price : '';
     }).filter(Boolean);
     const total = cart.reduce((sum, row) => {
       const product = findItem(row.id);
-      return sum + (product ? (product.isAccessory ? (product.salePrice || 0) : product.isWatch ? (product.promoBlackFriday ? product.salePrice : 0) : (product.favoritePromo ? product.favoriteSalePrice : product.price)) * row.qty : 0);
+      return sum + (product ? (product.isAccessory ? (product.salePrice || 0) : product.isWatch ? (product.promoBlackFriday ? product.salePrice : 0) : product.price) * row.qty : 0);
     }, 0);
     const hasAccessories = cart.some(row => findItem(row.id) && findItem(row.id).isAccessory && !findItem(row.id).salePrice);
     const hasWatches = cart.some(row => findItem(row.id) && findItem(row.id).isWatch);
@@ -280,11 +280,11 @@
       if (!product) return '';
       if (product.isAccessory) return product.salePrice ? '- ' + row.qty + ' x ' + name + ' (' + product.code + '): ' + money(product.salePrice * row.qty) + ' · 20% OFF Black Friday (antes ' + money(product.price * row.qty) + ').' : '- ' + row.qty + ' x ' + name + ' (' + product.code + '): PRECIO POR COTIZAR.';
       if (product.isWatch) return product.promoBlackFriday ? '- ' + row.qty + ' x ' + name + ' · ' + product.code + ': ' + money(product.salePrice * row.qty) + ' (20% OFF Black Friday + primera compra; antes ' + money(product.regularPrice * row.qty) + '). Confirmar disponibilidad.' : '- ' + row.qty + ' x ' + name + ' · ' + product.code + ': PRECIO POR COTIZAR; confirmar garantía y stock.';
-      return '- ' + row.qty + ' x ' + name + ' (' + product.code + '): ' + (product.favoritePromo ? money(product.favoriteSalePrice * row.qty) + ' (20% OFF Black Friday + primera compra; antes ' + money(product.price * row.qty) + ')' : money(product.price * row.qty));
+      return '- ' + row.qty + ' x ' + name + ' (' + product.code + '): ' + (isCombo(product) ? money(product.price * row.qty) : money(product.price * row.qty) + ' ($80.000 COP por perfume en promoción)');
     }).filter(Boolean);
     const total = cart.reduce((sum, row) => {
       const product = findItem(row.id);
-      return sum + (product ? (product.isAccessory ? (product.salePrice || 0) : product.isWatch ? (product.promoBlackFriday ? product.salePrice : 0) : (product.favoritePromo ? product.favoriteSalePrice : product.price)) * row.qty : 0);
+      return sum + (product ? (product.isAccessory ? (product.salePrice || 0) : product.isWatch ? (product.promoBlackFriday ? product.salePrice : 0) : product.price) * row.qty : 0);
     }, 0);
     const hasWatches = cart.some(row => findItem(row.id) && findItem(row.id).isWatch);
     const hasAccessories = cart.some(row => findItem(row.id) && findItem(row.id).isAccessory);
@@ -299,8 +299,7 @@
       selection,
       'Envío: ' + shippingStatus(),
       currentLeadNeed ? 'Mi consulta: ' + currentLeadNeed : '',
-      'Promoción Black Friday: 10% (hasta el 27 de noviembre de 2026).',
-      'Descuento adicional de primera compra: 10% (se acumula con Black Friday; los favoritos de perfumería y Fossil automáticos marcados llevan 20% OFF, hasta el 27 de noviembre).'
+      'Promoción de perfumería: todos los perfumes individuales a $80.000 COP cada uno. Combos, relojes y accesorios conservan los valores publicados en sus fichas.'
     ].filter(Boolean).join('\n\n');
   }
   function askForConsent() {
