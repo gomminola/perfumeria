@@ -96,8 +96,38 @@ function setupStars(){
       renderReviews();
     }catch{alert('No pudimos guardar la reseña en este dispositivo. Intenta de nuevo.');}
   });
-}function setupNav(){document.querySelector('#searchShortcut')?.addEventListener('click',()=>setTimeout(()=>document.querySelector('#searchInput')?.focus(),250));const menu=document.querySelector('.menu-toggle');menu.addEventListener('click',()=>{const open=document.body.classList.toggle('nav-open');menu.setAttribute('aria-expanded',String(open));menu.textContent=open?'×':'☰'});document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',()=>{document.body.classList.remove('nav-open');menu.setAttribute('aria-expanded','false');menu.textContent='☰'}));document.querySelector('.dialog-close').addEventListener('click',()=>document.querySelector('#businessDialog').close());document.querySelector('#businessDialog').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});document.querySelectorAll('.plan-cta').forEach(a=>{a.href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hola, quiero información para contratar el ${a.dataset.plan} de Promos Valledupar. También quisiera conocer precios y disponibilidad.`)}`;a.target='_blank';a.rel='noopener'});}
-renderBusinesses();renderJobs();setupJobForms();setupSearch();setupStars();setupNav();renderReviews();initHeroMap();initMap();
+}function setupBusinessIntake(){
+  const dialog=document.querySelector('#businessIntakeDialog');
+  const form=document.querySelector('#businessIntakeForm');
+  document.querySelectorAll('[data-open-business-form]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();dialog.showModal();}));
+  dialog.querySelector('.intake-close').addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
+  form.addEventListener('submit',event=>{
+    event.preventDefault();if(!form.reportValidity())return;
+    const data=new FormData(form);const value=name=>String(data.get(name)||'').trim();
+    const rows=[
+      'Hola, Promos Valledupar. Quiero postular mi negocio para crear o actualizar su ficha.',
+      '',
+      'TIPO DE NEGOCIO: '+value('type'),
+      'NOMBRE: '+value('business'),
+      'QUÉ OFRECE: '+value('description'),
+      'SECTOR / BARRIO: '+value('zone'),
+      'PERSONA DE CONTACTO: '+value('contact'),
+      'WHATSAPP DEL NEGOCIO: '+value('phone'),
+      'INSTAGRAM: '+(value('instagram')||'No compartido'),
+      'TIKTOK: '+(value('tiktok')||'No compartido'),
+      'FACEBOOK: '+(value('facebook')||'No compartido'),
+      'CATÁLOGO / MENÚ / WEB: '+(value('catalog')||'Lo compartiré por WhatsApp'),
+      '',
+      'RESUMEN PARA EL EQUIPO: revisar datos y enlaces, validar el catálogo o menú, definir la categoría, preparar una descripción breve y crear o actualizar el perfil del negocio en el directorio. Confirmar la información antes de publicarla.',
+      'Compartiré las fotos y archivos en esta conversación.'
+    ];
+    const message=rows.join('\n');
+    const link=document.createElement('a');link.href='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(message);link.target='_blank';link.rel='noopener noreferrer';link.click();
+  });
+}
+function setupNav(){document.querySelector('#searchShortcut')?.addEventListener('click',()=>setTimeout(()=>document.querySelector('#searchInput')?.focus(),250));const menu=document.querySelector('.menu-toggle');menu.addEventListener('click',()=>{const open=document.body.classList.toggle('nav-open');menu.setAttribute('aria-expanded',String(open));menu.textContent=open?'×':'☰'});document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',()=>{document.body.classList.remove('nav-open');menu.setAttribute('aria-expanded','false');menu.textContent='☰'}));document.querySelector('.dialog-close').addEventListener('click',()=>document.querySelector('#businessDialog').close());document.querySelector('#businessDialog').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});document.querySelectorAll('.plan-cta').forEach(a=>{a.href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hola, quiero información para contratar el ${a.dataset.plan} de Promos Valledupar. También quisiera conocer precios y disponibilidad.`)}`;a.target='_blank';a.rel='noopener'});}
+renderBusinesses();renderJobs();setupJobForms();setupBusinessIntake();setupSearch();setupStars();setupNav();renderReviews();initHeroMap();initMap();
 })();
 
 
