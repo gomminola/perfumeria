@@ -19,7 +19,7 @@ const state={filter:'todos',query:'',stars:0,map:null,markers:new Map()};
 const byId=id=>businesses.find(b=>b.id===id);const grid=document.querySelector('#businessGrid');const filters=document.querySelector('#directoryFilters');
 function renderBusinesses(){
   const list=businesses.filter(b=>(state.filter==='todos'||b.category===state.filter)&&`${b.name} ${b.type} ${b.zone} ${b.offer} ${b.keywords}`.toLocaleLowerCase('es').includes(state.query.toLocaleLowerCase('es')));
-  grid.innerHTML=list.map(b=>`<article class="business-card"><div class="business-art art-${b.category}"><span>${b.icon}</span><em>${b.id==='gomminola'?'EMPRENDIMIENTO DESTACADO':'PERFIL DEMO'}</em></div><div class="business-body"><div class="business-type">${b.type}</div><h4>${b.name}</h4><p>${b.offer}</p><div class="business-meta"><span>⌖ ${b.zone}</span><span>${b.id==='gomminola'?'Promoción vigente':'Ficha de ejemplo'}</span></div><button class="business-open" type="button" data-business="${b.id}">Conocer ficha <span>↗</span></button></div></article>`).join('');
+  grid.innerHTML=list.map(b=>`<article class="business-card"><div class="business-art art-${b.category}"><span>${b.icon}</span><em>EMPRENDIMIENTO DESTACADO</em></div><div class="business-body"><div class="business-type">${b.type}</div><h4>${b.name}</h4><p>${b.offer}</p><div class="business-meta"><span>⌖ ${b.zone}</span><span>Catálogo disponible</span></div><button class="business-open" type="button" data-business="${b.id}">Conocer ficha <span>↗</span></button></div></article>`).join('');
   document.querySelector('#emptyBusinesses').hidden=!!list.length;grid.hidden=!list.length;
   document.querySelectorAll('[data-business]').forEach(button=>button.addEventListener('click',()=>openBusiness(button.dataset.business)));
 }
@@ -30,37 +30,36 @@ function openBusiness(id){
   const kind=document.createElement('div');kind.className='business-type';kind.textContent=b.type.toUpperCase();
   const p=document.createElement('p');p.textContent=b.description;
   const info=document.createElement('div');info.className='dialog-info';
-  info.textContent=b.id==='gomminola'?'Tienda digital · Perfumería, relojes y accesorios. Consulta referencias, disponibilidad y compra directamente en la tienda.':`Ficha de demostración · Zona de referencia: ${b.zone}. Dirección, horario y datos de contacto aún sin confirmar.`;
+  info.textContent='Tienda digital · Explora catálogo, disponibilidad y compra directamente en la tienda.';
   const actions=document.createElement('div');actions.className='dialog-actions';
   if(b.href){const visit=document.createElement('a');visit.className='button button-dark';visit.href=b.href;visit.textContent='Visitar Gomminola ↗';actions.append(visit)}
   else{const advertise=document.createElement('a');advertise.className='button button-dark';advertise.href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hola, quiero publicar o actualizar el perfil de ${b.name} en Promos Valledupar.`)}`;advertise.target='_blank';advertise.rel='noopener';advertise.textContent='Publicar una ficha real ↗';actions.append(advertise)}
   content.append(icon,kind,h,p,info,actions);document.querySelector('#businessDialog').showModal();
 }function renderJobs(){const target=document.querySelector('#jobsList');jobs.forEach(([title,place,kind,icon])=>{const row=document.createElement('article');row.className='job-item';const badge=document.createElement('span');badge.className='job-icon';badge.textContent=icon;const info=document.createElement('div');const h=document.createElement('h4');h.textContent=title;const p=document.createElement('p');p.textContent=place;info.append(h,p);const meta=document.createElement('span');meta.className='job-kind';meta.textContent=`${kind} · ejemplo`;row.append(badge,info,meta);target.append(row)});}
 function initMap(){
-  const target=document.querySelector('#map');
-  const points=[{x:16,y:35},{x:37,y:19},{x:52,y:48},{x:72,y:30},{x:81,y:61},{x:48,y:76}];
-  const roads='<path d="M-20 90 C150 115 205 20 350 67S580 138 940 46M-20 189 C145 151 230 227 360 183S630 172 930 231M-20 317 C130 260 254 351 400 298S635 284 940 365M40 -30 C100 90 78 182 155 503M192 -30 C228 87 190 191 258 500M353 -20 C311 118 371 210 343 510M518 -20 C552 111 473 244 528 500M692 -20 C636 95 724 210 667 510M841 -20 C771 100 855 242 803 500"/>';
-  const blocks='<path d="M0 0H900V470H0z" fill="url(#mapGrid)"/><path d="M100 35l120 55-42 82-125-29zm205-10 151 32-30 89-145-31zm245 56 120-26 26 93-121 32zm-450 195 138-37 34 100-160 47zm233-31 133-43 38 105-136 47zm213 104 144-38 36 92-142 52z" fill="#dce7dc" stroke="#cfdbd0" stroke-width="2" opacity=".86"/>';
-  target.innerHTML=`<div class="schematic-map"><svg viewBox="0 0 900 470" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="mapGrid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#d7dfd8" stroke-width="1"/></pattern></defs><rect width="900" height="470" fill="#edf1ea"/>${blocks}<g class="map-roads">${roads}</g><path d="M0 407C142 334 198 430 315 387s191-76 286-28 191 36 299-20" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><path d="M0 407C142 334 198 430 315 387s191-76 286-28 191 36 299-20" fill="none" stroke="#e7be4d" stroke-width="2" stroke-dasharray="10 9"/><text x="32" y="34" class="map-area-label">VALLEDUPAR · ZONAS DE REFERENCIA</text><text x="560" y="448" class="map-area-label">ESQUEMA · SIN ESCALA</text></svg>${zones.map((zone,index)=>`<button type="button" class="schematic-pin" data-zone-map="${index}" style="--mx:${points[index].x}%;--my:${points[index].y}%" aria-label="Resaltar ${zone.name}"><span>${String(index+1).padStart(2,'0')}</span><b>${zone.name}</b></button>`).join('')}<span class="map-compass">N <b>↑</b></span><div class="map-key"><i></i> Sectores referenciales</div></div>`;
-  target.querySelectorAll('[data-zone-map]').forEach(button=>button.addEventListener('click',()=>highlightZone(Number(button.dataset.zoneMap))));
-}
-function highlightZone(index){
-  document.querySelectorAll('[data-zone-map]').forEach(button=>button.classList.toggle('selected',Number(button.dataset.zoneMap)===index));
-  document.querySelectorAll('[data-zone]').forEach(button=>button.classList.toggle('selected',Number(button.dataset.zone)===index));
-  const zone=zones[index];if(zone)document.querySelector('#map').setAttribute('aria-label',`Mapa esquemático: zona ${zone.name} resaltada`);
-}
-function renderZones(){
+  const map=document.querySelector('#googleMap');
+  const open=document.querySelector('#openGoogleMaps');
+  const showPlace=(name,zoom=14)=>{
+    const query=`${name}, Valledupar, Cesar, Colombia`;
+    map.src=`https://maps.google.com/maps?q=${encodeURIComponent(query)}&t=&z=${zoom}&ie=UTF8&iwloc=&output=embed`;
+    open.href=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+    map.title=`Mapa interactivo de Google Maps: ${query}`;
+  };
   const target=document.querySelector('#zoneList');
   target.innerHTML=zones.map((zone,index)=>`<button class="zone-button" type="button" data-zone="${index}"><span class="zone-index">${String(index+1).padStart(2,'0')}</span>${zone.name}<b>↗</b></button>`).join('');
-  target.querySelectorAll('[data-zone]').forEach(button=>button.addEventListener('click',()=>highlightZone(Number(button.dataset.zone))));
-}function readReviews(){try{const rows=JSON.parse(localStorage.getItem('promosValleduparReviews')||'[]');return Array.isArray(rows)?rows.slice(0,20):[]}catch{return[]}}
+  target.querySelectorAll('[data-zone]').forEach(button=>button.addEventListener('click',()=>{
+    target.querySelectorAll('[data-zone]').forEach(item=>item.classList.toggle('selected',item===button));
+    showPlace(button.childNodes[1].textContent.trim());
+  }));
+}
+function readReviews(){try{const rows=JSON.parse(localStorage.getItem('promosValleduparReviews')||'[]');return Array.isArray(rows)?rows.slice(0,20):[]}catch{return[]}}
 function renderReviews(){
   const rows=readReviews();const count=document.querySelector('#reviewCount');count.textContent=String(rows.length);
   const summary=document.querySelector('#reviewSummary');
   if(rows.length){const average=rows.reduce((sum,item)=>sum+item.stars,0)/rows.length;summary.textContent=`${average.toFixed(1)} · ${rows.length} ${rows.length===1?'opinión':'opiniones'}`}else summary.textContent='TU OPINIÓN PUEDE SER LA PRIMERA';
   const list=document.querySelector('#reviewList');list.replaceChildren();
   if(!rows.length){const empty=document.createElement('article');empty.className='review-empty';const icon=document.createElement('span');icon.textContent='✦';const title=document.createElement('h4');title.textContent='La primera recomendación puede ser tuya.';const copy=document.createElement('p');copy.textContent='Aún no hay opiniones guardadas en este navegador. Cuéntanos dónde comiste rico o qué emprendimiento recomiendas.';empty.append(icon,title,copy);list.append(empty);return;}
-  rows.slice().reverse().slice(0,4).forEach(item=>{const card=document.createElement('article');card.className='review-entry';const top=document.createElement('div');top.className='review-entry-top';const name=document.createElement('strong');name.textContent=item.name;const stars=document.createElement('span');stars.className='stars';stars.setAttribute('aria-label',`${item.stars} de 5 estrellas`);stars.textContent='★'.repeat(item.stars)+'☆'.repeat(5-item.stars);top.append(name,stars);const p=document.createElement('p');p.textContent=`“${item.review}”`;const time=document.createElement('time');time.textContent=item.date;card.append(top,p,time);list.append(card);});
+  rows.slice().reverse().slice(0,4).forEach(item=>{const card=document.createElement('article');card.className='review-entry';const top=document.createElement('div');top.className='review-entry-top';const name=document.createElement('strong');name.textContent=item.name;const stars=document.createElement('span');stars.className='stars';stars.setAttribute('aria-label',`${item.stars} de 5 estrellas`);stars.textContent='★'.repeat(item.stars)+'☆'.repeat(5-item.stars);top.append(name,stars);const p=document.createElement('p');p.textContent=`“${item.review}”`;const time=document.createElement('time');time.textContent=[item.business,item.date].filter(Boolean).join(' · ');card.append(top,p,time);list.append(card);});
 }function setupSearch(){const form=document.querySelector('#globalSearch'),input=document.querySelector('#searchInput');const apply=q=>{const normalized=q.toLocaleLowerCase('es');if(/empleo|trabajo|vacante/.test(normalized)){state.query='';state.filter='todos';filters.querySelectorAll('.pill').forEach(b=>b.classList.toggle('active',b.dataset.filter==='todos'));renderBusinesses();document.querySelector('#empleos').scrollIntoView({behavior:'smooth'});return;}state.query=q;state.filter='todos';filters.querySelectorAll('.pill').forEach(b=>b.classList.toggle('active',b.dataset.filter==='todos'));renderBusinesses();document.querySelector('#directorio').scrollIntoView({behavior:'smooth'});};form.addEventListener('submit',e=>{e.preventDefault();apply(input.value.trim())});document.querySelectorAll('[data-query]').forEach(btn=>btn.addEventListener('click',()=>{input.value=btn.dataset.query;apply(btn.dataset.query)}));document.querySelectorAll('[data-category]').forEach(btn=>btn.addEventListener('click',()=>{input.value='';filterTo(btn.dataset.category)}));filters.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelector('#searchInput').value='';state.query='';filterTo(btn.dataset.filter)}));}
 function setupStars(){
   document.querySelectorAll('[data-stars]').forEach(button=>{
@@ -78,7 +77,7 @@ function setupStars(){
     event.preventDefault();
     if(!state.stars){document.querySelector('[data-stars="1"]').focus();return;}
     const rows=readReviews();
-    rows.push({name:document.querySelector('#reviewName').value.trim(),review:document.querySelector('#reviewText').value.trim(),stars:state.stars,date:new Intl.DateTimeFormat('es-CO',{dateStyle:'medium'}).format(new Date())});
+    rows.push({name:document.querySelector('#reviewName').value.trim(),business:document.querySelector('#reviewBusiness')?.value||'',review:document.querySelector('#reviewText').value.trim(),stars:state.stars,date:new Intl.DateTimeFormat('es-CO',{dateStyle:'medium'}).format(new Date())});
     try{
       localStorage.setItem('promosValleduparReviews',JSON.stringify(rows.slice(-20)));
       event.currentTarget.reset();state.stars=0;
