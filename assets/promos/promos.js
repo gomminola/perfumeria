@@ -73,6 +73,17 @@ function renderReviews(){
   rows.slice().reverse().slice(0,4).forEach(item=>{const card=document.createElement('article');card.className='review-entry';const top=document.createElement('div');top.className='review-entry-top';const name=document.createElement('strong');name.textContent=item.name;const stars=document.createElement('span');stars.className='stars';stars.setAttribute('aria-label',`${item.stars} de 5 estrellas`);stars.textContent='★'.repeat(item.stars)+'☆'.repeat(5-item.stars);top.append(name,stars);const p=document.createElement('p');p.textContent=`“${item.review}”`;const time=document.createElement('time');time.textContent=[item.business,item.date].filter(Boolean).join(' · ');card.append(top,p,time);list.append(card);});
 }function setupSearch(){const form=document.querySelector('#globalSearch'),input=document.querySelector('#searchInput');const apply=q=>{const normalized=q.toLocaleLowerCase('es');if(/empleo|trabajo|vacante/.test(normalized)){state.query='';state.filter='todos';filters.querySelectorAll('.pill').forEach(b=>b.classList.toggle('active',b.dataset.filter==='todos'));renderBusinesses();document.querySelector('#empleos').scrollIntoView({behavior:'smooth'});return;}state.query=q;state.filter='todos';filters.querySelectorAll('.pill').forEach(b=>b.classList.toggle('active',b.dataset.filter==='todos'));renderBusinesses();document.querySelector('#directorio').scrollIntoView({behavior:'smooth'});};form.addEventListener('submit',e=>{e.preventDefault();apply(input.value.trim())});document.querySelectorAll('[data-query]').forEach(btn=>btn.addEventListener('click',()=>{input.value=btn.dataset.query;apply(btn.dataset.query)}));document.querySelectorAll('[data-category]').forEach(btn=>btn.addEventListener('click',()=>{input.value='';filterTo(btn.dataset.category)}));filters.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelector('#searchInput').value='';state.query='';filterTo(btn.dataset.filter)}));}
 function setupStars(){
+  const businessField=document.querySelector('#reviewBusiness');
+  const picks=[...document.querySelectorAll('[data-review-choice]')];
+  picks.forEach(button=>button.addEventListener('click',()=>{
+    picks.forEach(pick=>{const selected=pick===button;pick.classList.toggle('is-selected',selected);pick.setAttribute('aria-pressed',String(selected));});
+    businessField.value=button.dataset.reviewChoice;
+    document.querySelector('#reviewForm').scrollIntoView({behavior:'smooth',block:'center'});
+    window.setTimeout(()=>document.querySelector('#reviewText')?.focus({preventScroll:true}),350);
+  }));
+  businessField?.addEventListener('input',()=>{
+    picks.forEach(pick=>{const selected=pick.dataset.reviewChoice===businessField.value;pick.classList.toggle('is-selected',selected);pick.setAttribute('aria-pressed',String(selected));});
+  });
   document.querySelectorAll('[data-stars]').forEach(button=>{
     button.addEventListener('click',()=>{
       state.stars=Number(button.dataset.stars);
