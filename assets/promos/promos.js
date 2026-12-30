@@ -138,7 +138,23 @@ function setupStars(){
   });
 }
 function setupNav(){document.querySelector('#searchShortcut')?.addEventListener('click',()=>setTimeout(()=>document.querySelector('#searchInput')?.focus(),250));const menu=document.querySelector('.menu-toggle');menu.addEventListener('click',()=>{const open=document.body.classList.toggle('nav-open');menu.setAttribute('aria-expanded',String(open));menu.textContent=open?'×':'☰'});document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',()=>{document.body.classList.remove('nav-open');menu.setAttribute('aria-expanded','false');menu.textContent='☰'}));document.querySelector('.dialog-close').addEventListener('click',()=>document.querySelector('#businessDialog').close());document.querySelector('#businessDialog').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});document.querySelectorAll('.plan-cta').forEach(a=>{a.href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hola, quiero información para contratar el ${a.dataset.plan} de Promos Valledupar. También quisiera conocer precios y disponibilidad.`)}`;a.target='_blank';a.rel='noopener'});}
-renderBusinesses();renderJobs();setupJobForms();setupBusinessIntake();setupSearch();setupStars();setupNav();renderReviews();initHeroMap();initMap();
+function initNewYearCountdown(){
+  const root=document.querySelector('#newyearCountdown');if(!root)return;
+  const target=new Date('2027-01-01T00:00:00-05:00').getTime();
+  const slots={days:root.querySelector('[data-count-days]'),hours:root.querySelector('[data-count-hours]'),minutes:root.querySelector('[data-count-minutes]'),seconds:root.querySelector('[data-count-seconds]')};
+  const pad=value=>String(value).padStart(2,'0');
+  function update(){
+    const remaining=Math.max(0,target-Date.now());
+    const totalSeconds=Math.floor(remaining/1000);
+    slots.days.textContent=pad(Math.floor(totalSeconds/86400));
+    slots.hours.textContent=pad(Math.floor(totalSeconds%86400/3600));
+    slots.minutes.textContent=pad(Math.floor(totalSeconds%3600/60));
+    slots.seconds.textContent=pad(totalSeconds%60);
+    if(remaining===0){root.setAttribute('aria-label','¡Feliz año nuevo 2027!');document.querySelector('.newyear-copy>strong').textContent='¡Feliz año nuevo, Valledupar!';document.querySelector('.newyear-subtitle').textContent='Que el 2027 nos encuentre creciendo juntos';}
+  }
+  update();window.setInterval(update,1000);
+}
+initNewYearCountdown();renderBusinesses();renderJobs();setupJobForms();setupBusinessIntake();setupSearch();setupStars();setupNav();renderReviews();initHeroMap();initMap();
 })();
 
 
